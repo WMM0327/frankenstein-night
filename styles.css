@@ -2384,6 +2384,568 @@ input:focus-visible {
   }
 }
 
+/* ---------- 手机竖屏引导与横屏游玩 ---------- */
+
+.rotate-gate {
+  display: none;
+  position: fixed;
+  z-index: 500;
+  inset: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(52, 105, 88, .28), transparent 35%),
+    linear-gradient(155deg, #0b1916, #020605 72%);
+  text-align: center;
+}
+
+.rotate-gate h2 {
+  margin: 0 0 10px;
+  color: #eee3cc;
+  font-family: var(--display);
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: .08em;
+}
+
+.rotate-gate > p:not(.overline) {
+  max-width: 290px;
+  margin: 0;
+  color: rgba(225, 216, 197, .68);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.rotate-gate small {
+  max-width: 290px;
+  margin-top: 15px;
+  color: rgba(222, 212, 190, .4);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.rotate-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(250px, 100%);
+  margin-top: 24px;
+}
+
+.rotate-actions .btn {
+  width: 100%;
+  min-height: 45px;
+}
+
+.rotate-phone {
+  position: relative;
+  width: 42px;
+  height: 68px;
+  margin-bottom: 26px;
+  border: 2px solid var(--gold);
+  border-radius: 7px;
+  box-shadow: 0 0 28px rgba(208, 164, 78, .19);
+  animation: rotatePhone 2.2s ease-in-out infinite;
+}
+
+.rotate-phone span {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  transform: translateX(-50%);
+}
+
+@keyframes rotatePhone {
+  0%, 20% { transform: rotate(0deg); }
+  55%, 80% { transform: rotate(90deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@media (orientation: portrait) and (max-width: 700px) {
+  body:not(.allow-portrait) .rotate-gate {
+    display: flex;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  #app {
+    min-height: 0;
+  }
+
+  .title-content {
+    width: 57vw;
+    margin-left: 6vw;
+  }
+
+  .title-content h1 span {
+    font-size: clamp(38px, 12vh, 58px);
+  }
+
+  .title-content h1 small {
+    margin-top: 10px;
+    font-size: 17px;
+  }
+
+  .title-lead {
+    margin-top: 15px;
+    padding-left: 12px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .title-description,
+  .title-meta {
+    display: none;
+  }
+
+  .title-actions {
+    gap: 8px;
+    margin-top: 15px;
+  }
+
+  .title-actions .btn,
+  .intro-panel .btn,
+  .chapter-transition .btn {
+    min-height: 40px;
+  }
+
+  .title-sound {
+    right: 12px;
+    bottom: 8px;
+  }
+
+  .topbar {
+    height: 44px;
+    padding: 0 9px;
+  }
+
+  .brand {
+    gap: 7px;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+
+  .brand b {
+    font-size: 12px;
+  }
+
+  .brand small {
+    display: none;
+  }
+
+  .chapter-chip {
+    gap: 6px;
+    margin-left: 13px;
+    font-size: 9px;
+  }
+
+  .chapter-chip span {
+    padding: 2px 5px;
+    font-size: 7px;
+  }
+
+  .top-button {
+    height: 31px;
+    padding: 0 7px;
+    font-size: 9px;
+  }
+
+  .top-button span {
+    display: none;
+  }
+
+  .stage {
+    inset: 44px 0 0;
+  }
+
+  .room-rail {
+    top: 6px;
+    left: 6px;
+    gap: 2px;
+    width: 76px;
+    padding: 4px;
+  }
+
+  .room-button {
+    min-height: 27px;
+    gap: 5px;
+    padding: 3px 5px;
+    font-size: 9px;
+  }
+
+  .room-button i {
+    width: 16px;
+    height: 16px;
+    font-size: 7px;
+  }
+
+  .objective-panel {
+    top: 6px;
+    right: 6px;
+    width: 235px;
+    padding: 8px 10px 7px;
+    max-height: 116px;
+    overflow: hidden;
+  }
+
+  .objective-panel .overline,
+  .objective-panel > p:not(.overline) {
+    display: none;
+  }
+
+  .objective-panel h2 {
+    margin-bottom: 4px;
+    font-size: 15px;
+  }
+
+  .objective-checklist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 6px;
+    margin-top: 5px;
+    padding-top: 5px;
+  }
+
+  .objective-checklist span {
+    gap: 4px;
+    font-size: 7px;
+    line-height: 1.25;
+  }
+
+  .objective-checklist span::before {
+    width: 6px;
+    height: 6px;
+    margin-top: 1px;
+  }
+
+  .inventory-dock {
+    bottom: 4px;
+    left: 50%;
+    right: auto;
+    gap: 5px;
+    width: min(720px, calc(100vw - 14px));
+    min-height: 62px;
+    padding: 4px 7px;
+    transform: translateX(-50%);
+  }
+
+  .inventory-title {
+    display: none;
+  }
+
+  .inventory-slots {
+    grid-template-columns: repeat(8, minmax(36px, 1fr));
+    gap: 3px;
+  }
+
+  .inventory-slot {
+    height: 51px;
+    padding: 2px;
+  }
+
+  .inventory-slot svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .inventory-slot span {
+    font-size: 7px;
+  }
+
+  .deselect-button {
+    padding: 5px 6px;
+    font-size: 8px;
+  }
+
+  .selected-banner {
+    bottom: 69px;
+    padding: 5px 9px;
+    font-size: 8px;
+  }
+
+  .scene-caption {
+    bottom: 72px;
+    width: min(620px, calc(100vw - 24px));
+    padding: 8px 12px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .toast {
+    bottom: 70px;
+    padding: 6px 10px;
+    font-size: 9px;
+  }
+
+  .modal-backdrop {
+    padding: 7px;
+  }
+
+  .modal-card,
+  .modal-card.wide {
+    width: min(780px, 96vw);
+    max-height: 96vh;
+    padding: 16px 24px 14px;
+  }
+
+  .modal-card h2 {
+    margin-bottom: 7px;
+    font-size: 24px;
+  }
+
+  .modal-body {
+    font-size: 11px;
+    line-height: 1.55;
+  }
+
+  .modal-actions {
+    margin-top: 10px;
+  }
+
+  .modal-actions .btn {
+    min-height: 35px;
+  }
+
+  .puzzle-note {
+    margin-bottom: 8px;
+    padding: 7px 10px;
+    font-size: 9px;
+    line-height: 1.5;
+  }
+
+  .puzzle-status {
+    margin-top: 7px;
+    font-size: 8px;
+  }
+
+  .dial-grid {
+    gap: 7px;
+    margin: 8px 0 4px;
+  }
+
+  .dial-grid.four {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .dial {
+    gap: 3px;
+    padding: 5px;
+  }
+
+  .dial button {
+    width: 28px;
+    height: 21px;
+  }
+
+  .dial-display,
+  .dial-grid.four .dial-display {
+    width: 48px;
+    height: 48px;
+  }
+
+  .dial-display svg {
+    width: 29px;
+    height: 29px;
+  }
+
+  .dial-name {
+    font-size: 7px;
+  }
+
+  .machine-panel {
+    gap: 5px;
+    margin: 7px 0 5px;
+  }
+
+  .machine-slot {
+    grid-template-columns: 32px 1fr auto;
+    min-height: 40px;
+    gap: 8px;
+    padding: 4px 8px;
+  }
+
+  .slot-number {
+    width: 27px;
+    height: 27px;
+  }
+
+  .machine-slot b {
+    font-size: 13px;
+  }
+
+  .machine-slot small {
+    font-size: 7px;
+  }
+
+  .wire-board-wrap {
+    width: min(430px, 100%);
+    margin: 8px auto 3px;
+    padding: 18px 34px 14px;
+  }
+
+  .wire-grid {
+    gap: 4px;
+  }
+
+  .wire-tile {
+    aspect-ratio: 1.35;
+  }
+
+  .wire-legend {
+    gap: 11px;
+    margin-top: 6px;
+    font-size: 7px;
+  }
+
+  .trial-instructions {
+    gap: 5px;
+    margin: 6px 0;
+  }
+
+  .trial-instructions div {
+    padding: 5px 7px;
+    font-size: 7px;
+  }
+
+  .trial-card-pool {
+    gap: 4px;
+    min-height: 30px;
+    margin: 5px 0;
+    padding: 5px;
+  }
+
+  .trial-card {
+    padding: 5px 7px;
+    font-size: 10px;
+  }
+
+  .trial-columns {
+    gap: 5px;
+  }
+
+  .trial-column {
+    min-height: 96px;
+    padding: 5px;
+  }
+
+  .trial-selected-hint {
+    margin-top: 4px;
+    font-size: 8px;
+  }
+
+  .choice-list {
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .choice-button {
+    padding: 8px 11px 8px 40px;
+    font-size: 13px;
+  }
+
+  .choice-button::before {
+    left: 11px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .choice-button small {
+    margin-top: 2px;
+    font-size: 7px;
+  }
+
+  .observation-lead {
+    font-size: 15px !important;
+  }
+
+  .fact-box,
+  .inference-box,
+  .next-box,
+  .thought-box {
+    margin-top: 5px;
+    padding: 6px 9px;
+  }
+
+  .item-reward {
+    margin-top: 6px;
+    padding: 6px 8px;
+  }
+
+  .hint-step {
+    padding: 6px 9px;
+  }
+
+  .hint-step p {
+    font-size: 10px;
+    line-height: 1.45;
+  }
+
+  .intro-panel {
+    width: min(680px, 88vw);
+    padding: 22px 30px 18px;
+  }
+
+  .intro-panel h2 {
+    margin-bottom: 7px;
+    font-size: 31px;
+  }
+
+  .intro-panel > p:not(.overline) {
+    min-height: 56px;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .intro-progress {
+    margin: 11px 0 12px;
+  }
+
+  .transition-copy {
+    width: min(680px, 86vw);
+    padding: 23px 30px;
+  }
+
+  .transition-copy h2 {
+    font-size: 34px;
+  }
+
+  .transition-copy p {
+    margin-bottom: 12px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .drawer {
+    width: min(500px, 64vw);
+    padding: 12px;
+  }
+
+  .case-file {
+    padding: 19px 20px 24px;
+  }
+
+  .case-file-header h2 {
+    font-size: 27px;
+  }
+
+  .case-tabs {
+    margin-top: 10px;
+  }
+
+  .case-content {
+    padding-top: 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
