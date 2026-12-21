@@ -91,7 +91,7 @@
         <div class="title-meta">
           <span>动态镜头解谜</span><i></i>
           <span>自动存档</span><i></i>
-          <span>首次通关约 45–70 分钟</span>
+          <span>完整故事约 75–110 分钟</span>
         </div>
       </div>
       <button id="titleSoundButton" class="title-sound" type="button" aria-pressed="true">环境声音：开</button>
@@ -168,6 +168,40 @@
       </main>
     </section>
 
+    <!-- 乙游风格剧情线：承接阿尔卑斯对话，讲述造物证词与后续原著 -->
+    <section id="storyScreen" class="screen story-screen" aria-label="造物证词">
+      <div id="storyBg" class="story-bg" aria-hidden="true"></div>
+      <div class="story-glow" aria-hidden="true"></div>
+      <header class="story-header">
+        <div>
+          <p id="storyChapterKicker" class="overline"></p>
+          <h2 id="storyChapterTitle"></h2>
+        </div>
+        <div class="story-status">
+          <div class="story-meter"><span>共鸣</span><i><b id="bondMeter"></b></i><em id="bondValue">0</em></div>
+          <div class="story-meter"><span>责任</span><i><b id="dutyMeter"></b></i><em id="dutyValue">0</em></div>
+          <button id="storyExitButton" class="story-exit" type="button">保存并返回</button>
+        </div>
+      </header>
+      <div id="storyPortrait" class="story-portrait" aria-hidden="true"></div>
+      <div id="storyChapterCard" class="story-chapter-card" hidden>
+        <p id="storyCardKicker" class="overline"></p>
+        <h2 id="storyCardTitle"></h2>
+        <p id="storyCardText"></p>
+        <button id="storyCardNext" class="btn btn-primary" type="button"><span>继续</span><b>→</b></button>
+      </div>
+      <div id="storyChoices" class="story-choices" hidden></div>
+      <div id="storyDialogue" class="story-dialogue">
+        <div class="dialogue-nameplate"><span id="storySpeaker"></span><small id="storySpeakerRole"></small></div>
+        <p id="storyText"></p>
+        <button id="storyAdvance" class="story-advance" type="button" aria-label="继续对话">
+          <span id="storyAdvanceLabel">点击继续</span><i>◆</i>
+        </button>
+      </div>
+      <div id="storyLog" class="story-log" hidden></div>
+      <div id="storyEnding" class="story-ending" hidden></div>
+    </section>
+
     <!-- 案卷抽屉 -->
     <aside id="notebookDrawer" class="drawer" aria-labelledby="notebookTitle" aria-hidden="true">
       <button id="notebookClose" class="drawer-close" type="button" aria-label="合上案卷">×</button>
@@ -202,6 +236,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </div>
 
+  <script src="story.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
