@@ -3502,6 +3502,38 @@
     refreshScene(false);
   }
 
+  // 手机横屏引导：安装版由 manifest 固定横屏；浏览器版提供一次手势内的横屏启动。
+  const rotateGate = $("#rotateGate");
+  const portraitContinueButton = $("#portraitContinueButton");
+  const landscapeButton = $("#landscapeButton");
+  const rotateHint = $("#rotateHint");
+  try {
+    if (sessionStorage.getItem("frankenstein-allow-portrait") === "1") {
+      document.body.classList.add("allow-portrait");
+    }
+  } catch (error) {}
+  portraitContinueButton.addEventListener("click", () => {
+    document.body.classList.add("allow-portrait");
+    try { sessionStorage.setItem("frankenstein-allow-portrait", "1"); } catch (error) {}
+  });
+  landscapeButton.addEventListener("click", async () => {
+    rotateHint.textContent = "正在尝试切换为横屏…";
+    try {
+      const root = document.documentElement;
+      if (!document.fullscreenElement && root.requestFullscreen) {
+        await root.requestFullscreen();
+      }
+      if (screen.orientation && typeof screen.orientation.lock === "function") {
+        await screen.orientation.lock("landscape");
+        rotateHint.textContent = "横屏模式已启动。";
+        return;
+      }
+      throw new Error("Orientation lock unavailable");
+    } catch (error) {
+      rotateHint.textContent = "当前浏览器需要你打开系统“自动旋转”，再把手机横过来。";
+    }
+  });
+
   if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./service-worker.js", { scope: "./" }).catch(() => {});
