@@ -2426,6 +2426,59 @@ input:focus-visible {
   line-height: 1.6;
 }
 
+.exit-landscape-button {
+  display: none;
+  position: fixed;
+  z-index: 560;
+  top: 7px;
+  right: 8px;
+  padding: 6px 9px;
+  border: 1px solid rgba(208, 164, 78, .55);
+  background: rgba(5, 15, 12, .92);
+  color: var(--gold);
+  cursor: pointer;
+  font-size: 9px;
+  letter-spacing: .06em;
+}
+
+.exit-landscape-button:hover {
+  background: var(--gold);
+  color: #17130e;
+}
+
+/* 浏览器不支持 orientation.lock 时，由 JS 启用界面级强制横屏。 */
+body.force-landscape {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #020605;
+}
+
+body.force-landscape #app {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 100vh;
+  width: 100dvh;
+  height: 100vw;
+  height: 100dvw;
+  min-height: 0;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: 50% 50%;
+}
+
+body.force-landscape .rotate-gate {
+  display: none !important;
+}
+
+body.force-landscape .exit-landscape-button {
+  display: block;
+}
+
+body.force-landscape .topbar {
+  padding-right: 74px;
+}
+
 .rotate-actions {
   display: flex;
   flex-direction: column;
