@@ -3507,12 +3507,59 @@
   const portraitContinueButton = $("#portraitContinueButton");
   const landscapeButton = $("#landscapeButton");
   const rotateHint = $("#rotateHint");
+  const exitLandscapeButton = $("#exitLandscapeButton");
+
+  function buildForcedLandscapeStyles() {
+    if ($("#forced-landscape-rules")) return;
+    const style = document.createElement("style");
+    style.id = "forced-landscape-rules";
+    document.head.appendChild(style);
+    [...document.styleSheets].forEach(sheet => {
+      if (sheet.ownerNode && sheet.ownerNode.id === "forced-landscape-rules") return;
+      let rules;
+      try { rules = [...sheet.cssRules]; } catch (error) { return; }
+      rules.forEach(rule => {
+        if (rule.type !== CSSRule.MEDIA_RULE) return;
+        const condition = rule.conditionText || rule.media.mediaText || "";
+        if (!condition.includes("orientation: landscape") || !condition.includes("max-height: 600px")) return;
+        [...rule.cssRules].forEach(inner => {
+          if (!inner.selectorText || !inner.style) return;
+          const selector = inner.selectorText
+            .split(",")
+            .map(part => `body.force-landscape ${part.trim()}`)
+            .join(",");
+          try {
+            style.sheet.insertRule(`${selector}{${inner.style.cssText}}`, style.sheet.cssRules.length);
+          } catch (error) {}
+        });
+      });
+    });
+  }
+
+  function enableForcedLandscape() {
+    if (window.matchMedia("(orientation: landscape)").matches) return;
+    document.body.classList.remove("allow-portrait");
+    buildForcedLandscapeStyles();
+    document.body.classList.add("force-landscape");
+  }
+
+  function disableForcedLandscape() {
+    document.body.classList.remove("force-landscape");
+  }
+
+  function syncForcedLandscape() {
+    if (document.body.classList.contains("force-landscape") && window.matchMedia("(orientation: landscape)").matches) {
+      disableForcedLandscape();
+    }
+  }
+
   try {
     if (sessionStorage.getItem("frankenstein-allow-portrait") === "1") {
       document.body.classList.add("allow-portrait");
     }
   } catch (error) {}
   portraitContinueButton.addEventListener("click", () => {
+    disableForcedLandscape();
     document.body.classList.add("allow-portrait");
     try { sessionStorage.setItem("frankenstein-allow-portrait", "1"); } catch (error) {}
   });
@@ -3530,9 +3577,18 @@
       }
       throw new Error("Orientation lock unavailable");
     } catch (error) {
-      rotateHint.textContent = "当前浏览器需要你打开系统“自动旋转”，再把手机横过来。";
+      // 部分微信/QQ 内置浏览器和 iOS 浏览器不支持方向锁定，改用界面级旋转。
+      enableForcedLandscape();
     }
   });
+  exitLandscapeButton.addEventListener("click", async () => {
+    disableForcedLandscape();
+    if (document.fullscreenElement && document.exitFullscreen) {
+      try { await document.exitFullscreen(); } catch (error) {}
+    }
+  });
+  window.addEventListener("resize", syncForcedLandscape);
+  window.addEventListener("orientationchange", () => setTimeout(syncForcedLandscape, 120));
 
   if ("serviceWorker" in navigator && (location.protocol === "https:" || ["localhost", "127.0.0.1"].includes(location.hostname))) {
     window.addEventListener("load", () => {
