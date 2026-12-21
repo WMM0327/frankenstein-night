@@ -889,6 +889,7 @@
   let introIndex = 0;
   let activeTransition = null;
   let lastTickAt = 0;
+  let hintReveal = 0;
 
   class Soundscape {
     constructor() {
@@ -1334,10 +1335,8 @@
     const rewardHtml = newItems.map(itemReward).join("");
     const body = `
       ${lead ? `<p class="observation-lead">${lead}</p>` : ""}
-      ${fact ? `<div class="fact-box"><b>客观事实</b><p>${fact}</p></div>` : ""}
-      ${inference ? `<div class="inference-box"><b>它能说明</b><p>${inference}</p></div>` : ""}
-      ${next ? `<div class="next-box"><b>下一步</b><p>${next}</p></div>` : ""}
-      ${thought ? `<div class="thought-box"><b>维克多的念头</b><p>${thought}</p></div>` : ""}
+      ${fact ? `<div class="fact-box"><b>线索</b><p>${fact}</p></div>` : ""}
+      ${thought ? `<p class="inner-voice">${thought}</p>` : ""}
       ${rewardHtml}
     `;
     openModal({
@@ -1680,6 +1679,14 @@
       };
     }
 
+    if (state.choices.mountain) {
+      return {
+        kicker: state.flags.storyComplete ? "全故事 · 已归档" : "第二章 · 造物的证词",
+        title: state.flags.storyComplete ? "冰海上的故事已经讲完" : "听造物把故事讲完",
+        text: "他的童年、德拉西一家、奥克尼与婚礼之夜，都将以角色对话展开。",
+        steps: [{ text: "完成造物的证词", done: !!state.flags.storyComplete }]
+      };
+    }
     return {
       kicker: "阿尔卑斯山 · 蒙坦维尔",
       title: "造物再次出现",
@@ -1693,9 +1700,11 @@
     els.objectiveKicker.textContent = objective.kicker;
     els.objectiveTitle.textContent = objective.title;
     els.objectiveText.textContent = objective.text;
-    els.objectiveChecklist.innerHTML = objective.steps.map(step =>
-      `<span class="${step.done ? "done" : ""}">${step.text}</span>`
-    ).join("");
+    const done = objective.steps.filter(step => step.done).length;
+    els.objectiveChecklist.innerHTML = `
+      ${objective.steps.map(step => `<i class="objective-dot ${step.done ? "done" : ""}"></i>`).join("")}
+      <span class="objective-count">${done}/${objective.steps.length}</span>
+    `;
   }
 
   function getRooms() {
@@ -3080,9 +3089,49 @@
     });
   }
 
+  function launchCreatureTestimony() {
+    if (!window.FrankensteinStory) {
+      showToast("剧情模块尚未载入，请刷新页面后重试。");
+      return;
+    }
+    window.FrankensteinStory.open({
+      resume: true,
+      onExit: () => {
+        saveGame();
+        refreshTitle();
+      },
+      onComplete: data => {
+        state.flags.storyComplete = true;
+        state.storyResult = data;
+        addThought("完整证词", "冰原上的故事已经讲完。造物与我之间的每一次选择，都不再能靠“怪物”两个字概括。");
+        saveGame();
+      }
+    });
+  }
+
   function startCreatureDialogue() {
     if (state.choices.mountain) {
-      showCaption("造物已经消失在冰川的白色深处。他的故事才刚刚开始。");
+      if (window.FrankensteinStory && window.FrankensteinStory.isComplete()) {
+        showCaption("造物的证词已经讲完。若想重读，可以从标题页继续完整故事。");
+        return;
+      }
+      const resumed = window.FrankensteinStory && window.FrankensteinStory.hasProgress();
+      openModal({
+        kicker: resumed ? "故事进度已保存" : "第二章 · 造物的证词",
+        title: resumed ? "继续听造物讲述" : "雪地里的长篇证词",
+        body: resumed
+          ? "<p>上一次的证词停在半途。造物仍在等你回应。</p>"
+          : "<p>阿尔卑斯的对峙只是一个开头。接下来将以角色对话、立绘和心理独白展开造物离开实验室后的全部经历，直到奥克尼、婚礼之夜和北极冰海。</p>",
+        actions: [{
+          label: resumed ? "继续故事" : "进入证词",
+          primary: true,
+          close: false,
+          onClick: () => {
+            closeModal(false);
+            launchCreatureTestimony();
+          }
+        }, { label: "稍后再说" }]
+      });
       return;
     }
     audio.stinger();
@@ -3208,17 +3257,16 @@
       closable: false,
       actions: [
         {
-          label: "重新调查本章",
+          label: "进入第二章：造物的证词",
           primary: true,
           close: false,
           onClick: () => {
             closeModal(false);
-            try { localStorage.removeItem(SAVE_KEY); } catch (error) {}
-            startNewGame();
+            launchCreatureTestimony();
           }
         },
         {
-          label: "返回标题",
+          label: "暂时回到标题",
           onClick: () => {
             saveGame();
             refreshTitle();
@@ -3297,18 +3345,31 @@
 
   function showHints() {
     const hints = getHintSteps();
+    const labels = ["方向", "线索", "具体做法"];
     openModal({
-      kicker: "三级提示 · 不会跳过流程",
-      title: "当前该做什么？",
+      kicker: "一点提示",
+      title: "先自己试试看",
       body: `
-        <p>提示按“观察方向 → 关键线索 → 具体做法”排列。你可以只看第一层，也可以直接读到底。</p>
         <div class="hint-stack">
-          <div class="hint-step"><small>一级 · 方向</small><p>${hints[0]}</p></div>
-          <div class="hint-step"><small>二级 · 线索</small><p>${hints[1]}</p></div>
-          <div class="hint-step"><small>三级 · 具体做法</small><p>${hints[2]}</p></div>
+          ${hints.slice(0, hintReveal + 1).map((hint, index) => `
+            <div class="hint-step"><small>${labels[index]}</small><p>${hint}</p></div>
+          `).join("")}
         </div>
       `,
-      actions: [{ label: "回到调查", primary: true }]
+      actions: hintReveal < hints.length - 1
+        ? [
+            { label: "回到调查", primary: true },
+            {
+              label: "再提示一点",
+              close: false,
+              onClick: () => {
+                closeModal(false);
+                hintReveal++;
+                showHints();
+              }
+            }
+          ]
+        : [{ label: "回到调查", primary: true }]
     });
     audio.click();
   }
@@ -3319,9 +3380,9 @@
       title: "先看事实，再作判断",
       body: `
         <p><b>移动：</b>左上角房间栏可直接切换已发现地点；带锁的地点要先在场景中获得对应钥匙。</p>
-        <p><b>调查：</b>点击菱形标记。以“客观事实 / 它能说明 / 下一步 / 维克多的念头”呈现的内容会分别标明，不会混在一起。</p>
+        <p><b>调查：</b>点击画面里的菱形标记。线索会简短记入案卷，不需要逐条按照说明操作。</p>
         <p><b>道具：</b>点道具把它选中，再点场景物件使用。两件道具需要组合时，先点其中一件，再点另一件。</p>
-        <p><b>卡住时：</b>点右上角“提示”。每阶段都有三级提示，第一级给方向，第三级直接说明做法。</p>
+        <p><b>卡住时：</b>点右上角“提示”，每次只显示一点；需要时再继续展开。</p>
         <p><b>案卷：</b>“案卷”会按章节归档所有事实、人物介绍和维克多的主观手记。</p>
       `,
       closable: false,
@@ -3396,7 +3457,10 @@
     if (event.target === els.modalBackdrop) closeModal();
   });
 
-  els.hintButton.addEventListener("click", showHints);
+  els.hintButton.addEventListener("click", () => {
+    hintReveal = 0;
+    showHints();
+  });
   els.notebookButton.addEventListener("click", () => openNotebook("evidence"));
   els.notebookClose.addEventListener("click", closeNotebook);
   els.caseTabs.forEach(tab => {
@@ -3442,6 +3506,7 @@
       else if (!els.modalBackdrop.hidden) closeModal();
     }
     if (event.key.toLowerCase() === "h" && els.gameScreen.classList.contains("is-active") && els.modalBackdrop.hidden) {
+      hintReveal = 0;
       showHints();
     }
   });
