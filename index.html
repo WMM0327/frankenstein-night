@@ -19,6 +19,19 @@
   <div id="app">
     <div class="global-grain" aria-hidden="true"></div>
 
+    <!-- 手机竖屏引导：安装版会由 manifest 固定为横屏，浏览器版可一键尝试横屏启动 -->
+    <div id="rotateGate" class="rotate-gate" role="dialog" aria-modal="true" aria-labelledby="rotateTitle">
+      <div class="rotate-phone" aria-hidden="true"><span></span></div>
+      <p class="overline">FRANKENSTEIN · LANDSCAPE MODE</p>
+      <h2 id="rotateTitle">请横屏游玩</h2>
+      <p>把手机横过来，房间、道具栏和机关会完整展开。</p>
+      <div class="rotate-actions">
+        <button id="landscapeButton" class="btn btn-primary" type="button"><span>横屏启动</span><b>↻</b></button>
+        <button id="portraitContinueButton" class="btn btn-quiet" type="button">仍然竖屏进入</button>
+      </div>
+      <small id="rotateHint">也可以在手机控制中心打开“自动旋转”后横放手机。</small>
+    </div>
+
     <!-- 标题画面 -->
     <section id="titleScreen" class="screen title-screen is-active" aria-labelledby="gameTitle">
       <div class="title-backdrop" aria-hidden="true">
