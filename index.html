@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07100e">
+  <meta name="description" content="《弗兰肯斯坦：造物之夜》是一款基于玛丽·雪莱原著改编的第一人称点击解谜游戏。">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="造物之夜">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <title>弗兰肯斯坦：造物之夜｜点击解谜游戏</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <div class="global-grain" aria-hidden="true"></div>
+
+    <!-- 标题画面 -->
+    <section id="titleScreen" class="screen title-screen is-active" aria-labelledby="gameTitle">
+      <div class="title-backdrop" aria-hidden="true">
+        <svg viewBox="0 0 1400 900" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="titleMoon" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#d8d2ae" stop-opacity=".9"/>
+              <stop offset=".5" stop-color="#829b8b" stop-opacity=".35"/>
+              <stop offset="1" stop-color="#0a1815" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="titleRoom" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#10201c"/>
+              <stop offset="1" stop-color="#030807"/>
+            </linearGradient>
+            <filter id="titleRough">
+              <feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="5" result="n"/>
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="1.2"/>
+            </filter>
+          </defs>
+          <rect width="1400" height="900" fill="url(#titleRoom)"/>
+          <circle cx="1045" cy="268" r="360" fill="url(#titleMoon)"/>
+          <circle cx="1045" cy="268" r="113" fill="#c9c5a7" opacity=".23" stroke="#d9d2ae" stroke-opacity=".46" stroke-width="3"/>
+          <g fill="none" stroke="#bcaa78" stroke-opacity=".22" stroke-width="2">
+            <path d="M0 578L520 400H1400M0 664L560 463H1400M0 760L620 536H1400"/>
+            <path d="M703 900V520M1190 900V476M355 900V608"/>
+          </g>
+          <g transform="translate(910 125)" filter="url(#titleRough)">
+            <path d="M138 98C93 98 66 135 70 190C72 229 88 258 116 270V305C95 322 82 357 70 408C57 464 39 535 13 648H284C253 532 232 464 219 405C207 352 193 322 170 305V270C197 258 211 227 213 188C216 133 185 98 138 98Z" fill="#07100e" stroke="#c6bd9d" stroke-opacity=".4" stroke-width="3"/>
+            <circle cx="112" cy="185" r="6" fill="#d7c77e"/>
+            <circle cx="167" cy="185" r="6" fill="#d7c77e"/>
+            <path d="M100 222C122 230 154 230 176 221" fill="none" stroke="#b23e32" stroke-opacity=".75" stroke-width="5"/>
+          </g>
+          <g fill="none" stroke="#d1a64b" stroke-opacity=".65" stroke-width="3">
+            <path d="M555 206L640 152L602 226L689 177L644 260L728 221"/>
+            <path d="M1216 169L1294 213L1243 215L1324 269L1264 258L1355 317"/>
+            <path d="M651 315C732 238 844 212 959 214"/>
+            <path d="M1200 244C1142 207 1064 195 1001 205"/>
+          </g>
+          <g fill="#bf3b2e" opacity=".24">
+            <path d="M500 902L626 666L786 708L896 902Z"/>
+            <path d="M1008 902L940 677L1156 639L1302 902Z"/>
+          </g>
+        </svg>
+      </div>
+      <div class="title-shade" aria-hidden="true"></div>
+      <div class="title-content">
+        <p class="overline">玛丽·雪莱《弗兰肯斯坦》· 第一人称点击解谜</p>
+        <h1 id="gameTitle"><span>弗兰肯斯坦</span><small>造物之夜</small></h1>
+        <p class="title-lead">你创造了生命。<br>现在，先弄清楚它为何醒来。</p>
+        <p class="title-description">一场关于实验室、失踪案与审判的哥特悬疑。所有线索都会被分为“事实”与“推论”，你不必读过原著。</p>
+        <div class="title-actions">
+          <button id="startButton" class="btn btn-primary" type="button"><span>开始新案件</span><b>→</b></button>
+          <button id="continueButton" class="btn btn-secondary" type="button" hidden><span>继续调查</span><b>→</b></button>
+          <button id="premiseButton" class="btn btn-quiet" type="button">三分钟读懂背景</button>
+        </div>
+        <div class="title-meta">
+          <span>动态镜头解谜</span><i></i>
+          <span>自动存档</span><i></i>
+          <span>首次通关约 45–70 分钟</span>
+        </div>
+      </div>
+      <button id="titleSoundButton" class="title-sound" type="button" aria-pressed="true">环境声音：开</button>
+    </section>
+
+    <!-- 故事开场 -->
+    <section id="introScreen" class="screen intro-screen" aria-label="故事开场">
+      <div class="intro-panel">
+        <p id="introKicker" class="overline">序幕 · 英戈尔施塔特</p>
+        <h2 id="introTitle"></h2>
+        <p id="introText"></p>
+        <div class="intro-progress" id="introProgress" aria-hidden="true"></div>
+        <button id="introNext" class="btn btn-primary" type="button"><span>继续</span><b>→</b></button>
+      </div>
+      <button id="introSkip" class="skip-button" type="button">跳过开场</button>
+    </section>
+
+    <!-- 游戏界面 -->
+    <section id="gameScreen" class="screen game-screen" aria-label="游戏">
+      <header class="topbar">
+        <button id="homeButton" class="brand" type="button" aria-label="返回标题画面">
+          <span class="brand-mark">F</span>
+          <span><b>造物之夜</b><small>FRANKENSTEIN CASE FILES</small></span>
+        </button>
+        <div id="chapterChip" class="chapter-chip">
+          <span>第一部分</span>
+          <b>英戈尔施塔特</b>
+        </div>
+        <div class="topbar-spacer"></div>
+        <button id="hintButton" class="top-button" type="button">
+          <i class="hint-symbol">?</i><span>提示</span>
+        </button>
+        <button id="notebookButton" class="top-button" type="button">
+          <i class="book-symbol"></i><span>案卷 <b id="evidenceCount">0</b></span>
+        </button>
+        <button id="soundButton" class="top-button sound-toggle" type="button" aria-pressed="true">
+          <i class="ear-symbol"></i><span id="soundLabel">声音</span>
+        </button>
+        <button id="menuButton" class="top-button menu-button" type="button" aria-label="打开菜单">•••</button>
+      </header>
+
+      <main id="stage" class="stage">
+        <div id="sceneArt" class="scene-art" aria-hidden="true"></div>
+        <div class="scene-vignette" aria-hidden="true"></div>
+        <div id="rainOverlay" class="rain-overlay" aria-hidden="true"></div>
+        <div id="flashOverlay" class="flash-overlay" aria-hidden="true"></div>
+
+        <!-- 房间切换 -->
+        <nav id="roomRail" class="room-rail" aria-label="房间"></nav>
+
+        <!-- 当前目标 -->
+        <aside id="objectivePanel" class="objective-panel" aria-live="polite">
+          <p id="objectiveKicker" class="overline"></p>
+          <h2 id="objectiveTitle"></h2>
+          <p id="objectiveText"></p>
+          <div id="objectiveChecklist" class="objective-checklist"></div>
+        </aside>
+
+        <!-- 调查热点 -->
+        <div id="hotspotLayer" class="hotspot-layer" aria-label="可调查之处"></div>
+
+        <!-- 道具与物品栏 -->
+        <section id="inventoryDock" class="inventory-dock" aria-label="道具栏">
+          <div class="inventory-title">
+            <span>道具</span>
+            <small>先点道具，再点场景或另一件道具</small>
+          </div>
+          <div id="inventorySlots" class="inventory-slots"></div>
+          <button id="deselectButton" class="deselect-button" type="button" hidden>取消选择</button>
+        </section>
+
+        <div id="selectedBanner" class="selected-banner" hidden></div>
+        <div id="sceneCaption" class="scene-caption" aria-live="polite" hidden></div>
+      </main>
+    </section>
+
+    <!-- 案卷抽屉 -->
+    <aside id="notebookDrawer" class="drawer" aria-labelledby="notebookTitle" aria-hidden="true">
+      <button id="notebookClose" class="drawer-close" type="button" aria-label="合上案卷">×</button>
+      <div class="case-file">
+        <header class="case-file-header">
+          <div>
+            <p class="overline">Victor Frankenstein · 调查记录</p>
+            <h2 id="notebookTitle">造物案卷</h2>
+          </div>
+          <span id="caseStamp">草稿</span>
+        </header>
+        <div class="case-tabs" role="tablist">
+          <button class="case-tab is-active" data-tab="evidence" type="button" role="tab">证据板</button>
+          <button class="case-tab" data-tab="people" type="button" role="tab">人物与背景</button>
+          <button class="case-tab" data-tab="thoughts" type="button" role="tab">维克多的手记</button>
+        </div>
+        <div id="caseContent" class="case-content"></div>
+      </div>
+    </aside>
+
+    <!-- 通用弹窗 -->
+    <div id="modalBackdrop" class="modal-backdrop" hidden>
+      <section id="modalCard" class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button id="modalClose" class="modal-close" type="button" aria-label="关闭">×</button>
+        <p id="modalKicker" class="overline"></p>
+        <h2 id="modalTitle"></h2>
+        <div id="modalBody" class="modal-body"></div>
+        <div id="modalActions" class="modal-actions"></div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
