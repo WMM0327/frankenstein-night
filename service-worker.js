@@ -1,9 +1,10 @@
-const CACHE_NAME = "frankenstein-night-v5";
+const CACHE_NAME = "frankenstein-night-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./game.js",
+  "./story.js",
   "./manifest.webmanifest",
   "./icons/icon-180.png",
   "./icons/icon-192.png",
