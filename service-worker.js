@@ -1,4 +1,4 @@
-const CACHE_NAME = "frankenstein-night-v4";
+const CACHE_NAME = "frankenstein-night-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
